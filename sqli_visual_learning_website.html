@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Injection — Complete Visual Learning Handbook</title>
+<style>
+:root{
+  --bg:#101311;--panel:#171c19;--panel2:#1d2420;--line:#303a33;
+  --text:#e8eee9;--muted:#a7b3aa;--green:#b7ff4a;--blue:#63c7ff;
+  --green-dim:rgba(183,255,74,.10);--blue-dim:rgba(99,199,255,.10);
+  --warn:#ffc66d;--red:#ff7777;--radius:16px;--shadow:0 14px 38px rgba(0,0,0,.22)
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.68 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+button,input{font:inherit}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(16,19,17,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topinner{max-width:1440px;margin:auto;padding:12px 22px;display:flex;align-items:center;gap:18px}
+.brand{font-weight:850;letter-spacing:.02em;white-space:nowrap}.brand b{color:var(--green)}
+.search{flex:1;max-width:460px;margin-left:auto;position:relative}.search input{width:100%;padding:10px 14px 10px 38px;border:1px solid var(--line);border-radius:11px;background:#141916;color:var(--text);outline:none}
+.search input:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-dim)}
+.search span{position:absolute;left:13px;top:7px;color:var(--muted);font-size:18px}
+.progress-wrap{height:3px;background:#242c26}.progress{height:3px;width:0;background:linear-gradient(90deg,var(--green),var(--blue))}
+.layout{max-width:1440px;margin:auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;padding:28px 22px}
+.sidebar{position:sticky;top:82px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;padding:15px 10px 18px;border:1px solid var(--line);background:#141916;border-radius:var(--radius)}
+.side-title{padding:0 10px 10px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.nav a{display:block;padding:8px 10px;margin:2px 0;border-radius:9px;color:#bdc8bf;font-size:13px}
+.nav a:hover,.nav a.active{background:var(--green-dim);color:var(--green);text-decoration:none}
+.nav .sub{padding-left:23px;font-size:12px;color:#87958b}
+main{min-width:0;max-width:1000px}
+.hero{padding:34px 34px 30px;border:1px solid #354238;border-radius:22px;background:radial-gradient(ellipse at 86% 0%,rgba(99,199,255,.12),transparent 35%),radial-gradient(ellipse at 0% 100%,rgba(183,255,74,.09),transparent 40%),#151a17;box-shadow:var(--shadow)}
+.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--green);font-weight:850}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.08;letter-spacing:-.045em;margin:12px 0}
+.hero p{max-width:740px;color:#bdc8bf;font-size:17px}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.tag{border:1px solid var(--line);background:#1a211c;padding:5px 10px;border-radius:99px;font-size:12px;color:#c5d0c7}
+.hero-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:25px}
+.stat{background:rgba(255,255,255,.025);border:1px solid var(--line);padding:13px;border-radius:12px}
+.stat strong{display:block;color:var(--green);font-size:20px}.stat small{color:var(--muted)}
+.section{margin-top:26px;padding:27px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+.section-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
+.num{flex:none;width:38px;height:38px;border-radius:11px;background:var(--green-dim);color:var(--green);display:grid;place-items:center;font-weight:900}
+h2{font-size:25px;line-height:1.2;margin:2px 0 4px;letter-spacing:-.025em}
+h3{font-size:17px;margin:22px 0 8px;color:#e9f2eb}
+h4{font-size:14px;margin:14px 0 6px;color:var(--blue)}
+p{margin:8px 0;color:#c6d0c8}ul,ol{padding-left:22px;color:#c6d0c8}li{margin:5px 0}
+.muted{color:var(--muted)}.small{font-size:12px}.lead{font-size:16px;color:#d4ddd6}
+.callout{border:1px solid #46523f;border-left:3px solid var(--green);background:var(--green-dim);padding:13px 15px;border-radius:10px;margin:15px 0;color:#dce8d8}
+.info{border-color:#315064;border-left-color:var(--blue);background:var(--blue-dim)}
+.warning{border-color:#665337;border-left-color:var(--warn);background:rgba(255,198,109,.08)}
+.danger{border-color:#603c3c;border-left-color:var(--red);background:rgba(255,119,119,.07)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:14px 0}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.tile{background:var(--panel2);border:1px solid var(--line);padding:15px;border-radius:12px;min-width:0}
+.tile h3,.tile h4{margin-top:0}
+.pill{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:99px;background:var(--blue-dim);color:var(--blue);margin-bottom:8px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#d8f5ae;background:#202922;padding:2px 5px;border-radius:5px;font-size:.92em}
+pre{overflow:auto;background:#0c100e;border:1px solid #2b352e;border-radius:12px;padding:16px;margin:10px 0;color:#d8e8dc;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}
+pre code{background:none;padding:0;color:inherit}
+.sql-key{color:var(--green)}.sql-str{color:#9bd8ff}.sql-comment{color:#8b9a90}
+.flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:16px 0}
+.flow .step{flex:1 1 135px;min-width:120px;padding:12px;border:1px solid var(--line);background:#1c241e;border-radius:11px;text-align:center}
+.flow .step b{display:block;color:var(--green);font-size:13px}.flow .arrow{align-self:center;color:var(--blue);font-size:21px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--green);font-weight:800;background:#1b221d}td{color:#c4cec6}
+details{border:1px solid var(--line);border-radius:11px;background:#1a211c;margin:10px 0;overflow:hidden}
+summary{cursor:pointer;padding:12px 15px;color:#e1ebe3;font-weight:750;list-style:none}
+summary:after{content:"＋";float:right;color:var(--green)}details[open] summary:after{content:"−"}
+.detail-body{padding:0 15px 14px}
+.checklist label{display:flex;gap:10px;align-items:flex-start;margin:8px 0;color:#c8d2ca}.checklist input{accent-color:var(--green);margin-top:5px}
+.footer{padding:28px 5px 50px;color:var(--muted);font-size:12px;text-align:center}
+kbd{border:1px solid #465047;border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:#dce5dd;font-size:11px}
+.hidden{display:none!important}.no-results{padding:16px;color:var(--muted)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:relative;top:auto;max-height:none}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.hero-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.topinner{padding:10px 13px;flex-wrap:wrap}.search{order:3;max-width:none;flex-basis:100%}.layout{padding:15px 12px}.hero,.section{padding:20px}.grid2,.grid3,.hero-grid{grid-template-columns:1fr}.nav{grid-template-columns:1fr 1fr}h2{font-size:22px}}
+@media print{.topbar,.sidebar,.search{display:none!important}.layout{display:block;padding:0}.section,.hero{break-inside:avoid;background:#fff;color:#111;border:1px solid #bbb;box-shadow:none}.section p,.section li,.hero p{color:#222}body{background:#fff;color:#111}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="topinner">
+  <div class="brand">SQLi<span style="color:var(--muted)"> / </span><b>FIELDNOTES</b></div>
+  <div class="search"><span>⌕</span><input id="search" type="search" placeholder="Search concepts, syntax, techniques… ( / )" aria-label="Search notes"></div>
+  <div class="small muted">Complete visual handbook · v2.0</div>
+ </div>
+ <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+ <div class="side-title">Learning path</div>
+ <nav class="nav" id="nav">
+  <a href="#start">Start here</a><a href="#foundations">01 · SQL foundations</a>
+  <a href="#architecture">02 · How SQLi happens</a><a href="#contexts">03 · Input contexts</a>
+  <a href="#detect">04 · Detection workflow</a><a href="#union">05 · UNION-based SQLi</a>
+  <a href="#fingerprint">06 · DBMS fingerprinting</a><a href="#metadata">07 · Metadata discovery</a>
+  <a href="#error">08 · Error-based SQLi</a><a href="#blind">09 · Blind SQLi</a>
+  <a href="#advanced">10 · Advanced patterns</a><a href="#filters">11 · Filters &amp; WAFs</a>
+  <a href="#tools">12 · Tools &amp; lab setup</a><a href="#workflow">13 · End-to-end methodology</a>
+  <a href="#ctf">14 · CTF playbook</a><a href="#defense">15 · Prevention</a>
+  <a href="#report">16 · Reporting</a><a href="#glossary">17 · Glossary</a>
+  <a href="#roadmap">18 · Mastery roadmap</a>
+ </nav>
+ <div class="callout small" style="margin:15px 4px 0">Tip: use <kbd>/</kbd> to search, <kbd>Esc</kbd> to clear. Open the accordions as you study.</div>
+</aside>
+<main id="content">
+<section class="hero searchable" id="start">
+ <div class="eyebrow">Practical web security · authorized labs only</div>
+ <h1>SQL Injection<br><span style="color:var(--green)">Visual Learning Handbook</span></h1>
+ <p>A structured path from understanding the query to identifying the injection context, proving impact safely, and writing a clear finding. Built for deliberate practice in CTFs, PortSwigger labs, and systems you are explicitly authorized to test.</p>
+ <div class="hero-tags"><span class="tag">Fundamentals → Advanced</span><span class="tag">UNION &amp; blind techniques</span><span class="tag">DBMS-aware</span><span class="tag">CTF workflow</span><span class="tag">Defensive fixes</span></div>
+ <div class="hero-grid">
+  <div class="stat"><strong>18</strong><small>guided chapters</small></div><div class="stat"><strong>4-stage</strong><small>testing methodology</small></div><div class="stat"><strong>Lab-first</strong><small>safe practice model</small></div>
+ </div>
+</section>
+
+<section class="section searchable" id="foundations">
+ <div class="section-head"><div class="num">01</div><div><h2>SQL foundations you actually need</h2><div class="muted small">Understand the shape of a query before trying to change it.</div></div></div>
+ <p class="lead">A web application often takes an identifier or search term, builds a SQL statement, sends it to a database, and renders the result. SQL injection occurs when untrusted input is interpreted as part of SQL syntax instead of remaining data.</p>
+ <h3>Core query anatomy</h3>
+ <pre><code><span class="sql-key">SELECT</span> name, price
+<span class="sql-key">FROM</span> products
+<span class="sql-key">WHERE</span> category = <span class="sql-str">'books'</span>
+<span class="sql-key">ORDER BY</span> price
+<span class="sql-key">LIMIT</span> 10;</code></pre>
+ <div class="grid2">
+  <div class="tile"><h3>SELECT</h3><p>Chooses columns returned to the caller.</p></div>
+  <div class="tile"><h3>FROM</h3><p>Chooses the table or data source.</p></div>
+  <div class="tile"><h3>WHERE</h3><p>Filters rows using conditions.</p></div>
+  <div class="tile"><h3>ORDER BY</h3><p>Sorts output by column or expression.</p></div>
+  <div class="tile"><h3>UNION</h3><p>Combines compatible result sets from separate SELECT statements.</p></div>
+  <div class="tile"><h3>LIMIT / OFFSET</h3><p>Controls how many rows are returned and where a page begins (syntax varies by DBMS).</p></div>
+ </div>
+ <h3>Rows, columns, tables, databases</h3>
+ <div class="flow"><div class="step"><b>Database</b><span class="small">container / catalog</span></div><div class="arrow">→</div><div class="step"><b>Table</b><span class="small">e.g. products</span></div><div class="arrow">→</div><div class="step"><b>Columns</b><span class="small">name, price</span></div><div class="arrow">→</div><div class="step"><b>Rows</b><span class="small">individual records</span></div></div>
+ <div class="callout info"><b>Keep this distinction clear:</b> column discovery tells you the structure; row retrieval returns records. Finding a table name is not the same as knowing its columns or contents.</div>
+ <h3>Boolean logic and comments</h3>
+ <p><code>AND</code> is true only when both sides are true. <code>OR</code> is true when at least one side is true. Parentheses and operator precedence matter. SQL comment syntax differs by database and context; do not assume one comment marker works everywhere.</p>
+
+ <h3>Read a query from the inside out</h3>
+ <p>When analyzing a query, identify four things before thinking about injection: (1) the data source, (2) the selected expressions, (3) the filter conditions, and (4) any grouping, sorting, or pagination. This tells you what kind of value the application expects at each input point.</p>
+ <pre><code>SELECT p.id, p.title, c.name AS category_name
+FROM products AS p
+JOIN categories AS c ON c.id = p.category_id
+WHERE p.is_active = 1
+  AND c.slug = ?
+ORDER BY p.created_at DESC
+LIMIT 20;</code></pre>
+ <table><thead><tr><th>Clause</th><th>Question to ask</th><th>Why it matters</th></tr></thead><tbody>
+ <tr><td><code>SELECT</code></td><td>Which expressions become output columns?</td><td>Helps reason about result shape and what the page might display.</td></tr>
+ <tr><td><code>FROM</code> / <code>JOIN</code></td><td>Which tables contribute data?</td><td>Shows relationships and where a field may originate.</td></tr>
+ <tr><td><code>WHERE</code></td><td>Which input values influence filtering?</td><td>Common location for value-based injection flaws.</td></tr>
+ <tr><td><code>ORDER BY</code></td><td>Is the application choosing a sort key?</td><td>Sort identifiers often need allowlisting, not ordinary value binding.</td></tr>
+ <tr><td><code>LIMIT</code></td><td>Is pagination generated dynamically?</td><td>Numeric parameters still need validation and safe binding where supported.</td></tr>
+ </tbody></table>
+ <h3>NULL, empty string, zero, and false are not interchangeable</h3>
+ <p><code>NULL</code> means unknown or absent, not zero and not an empty string. SQL uses three-valued logic: a comparison involving NULL often evaluates to UNKNOWN rather than TRUE or FALSE. Use <code>IS NULL</code> / <code>IS NOT NULL</code> when checking nullness. This distinction matters when interpreting lab results and when choosing neutral placeholder expressions.</p>
+ <h3>Mini exercise</h3>
+ <div class="tile"><b>Question:</b> In the sample query above, how many output columns are selected?<details><summary>Reveal answer</summary><div class="detail-body">Two: <code>p.id</code> and <code>p.title</code> are selected. The category table is joined for filtering/relationship context, but <code>c.name</code> is not in this revised exercise query unless explicitly added to SELECT.</div></details></div>
+
+</section>
+
+<section class="section searchable" id="architecture">
+ <div class="section-head"><div class="num">02</div><div><h2>How SQL injection happens</h2><div class="muted small">The boundary between code and data is the whole story.</div></div></div>
+ <div class="grid2">
+  <div class="tile"><span class="pill">Vulnerable pattern</span><h3>String concatenation</h3><pre><code>query = "SELECT * FROM users
+         WHERE name = '" + input + "'";</code></pre><p>User input is merged into SQL text. Special characters can alter the query structure.</p></div>
+  <div class="tile"><span class="pill">Safe pattern</span><h3>Parameterized query</h3><pre><code>query = "SELECT * FROM users
+         WHERE name = ?";
+execute(query, [input]);</code></pre><p>The SQL structure is fixed; the supplied value is bound separately as data.</p></div>
+ </div>
+ <h3>Request-to-database path</h3>
+ <div class="flow"><div class="step"><b>Browser</b><span class="small">query / form / cookie</span></div><div class="arrow">→</div><div class="step"><b>Application</b><span class="small">route + validation</span></div><div class="arrow">→</div><div class="step"><b>SQL query</b><span class="small">constructed / bound</span></div><div class="arrow">→</div><div class="step"><b>Database</b><span class="small">executes statement</span></div><div class="arrow">→</div><div class="step"><b>Response</b><span class="small">HTML / JSON / error</span></div></div>
+ <div class="callout warning"><b>Testing boundary:</b> only use a deliberately vulnerable local app, a CTF target, a training lab, or a system where you have explicit permission and a defined scope. Do not test random public websites.</div>
+ <h3>Where input can enter</h3>
+ <p>URL parameters, POST body fields, JSON properties, cookies, headers, search filters, sort parameters, and values saved now but used in a later query (second-order path). An input being hidden from the page does not make it trusted.</p>
+
+ <h3>Source, transformation, sink: trace the whole data path</h3>
+ <p>Security reviews often use three terms. A <b>source</b> is where attacker-controlled data enters (request parameter, cookie, JSON property). A <b>transformation</b> is anything that changes it (decoding, trimming, concatenation, storage). A <b>sink</b> is where it reaches a sensitive operation—in this case, SQL execution.</p>
+ <div class="flow"><div class="step"><b>Source</b><span class="small">request parameter</span></div><div class="arrow">→</div><div class="step"><b>Transform</b><span class="small">decode / store / format</span></div><div class="arrow">→</div><div class="step"><b>Sink</b><span class="small">execute SQL</span></div><div class="arrow">→</div><div class="step"><b>Observable</b><span class="small">response / side effect</span></div></div>
+ <p>A value can be validated at the source and still become unsafe later if a second code path concatenates it into SQL. Conversely, a value that looks suspicious in a request may be safely bound at the sink. The decisive question is how the final SQL statement is constructed.</p>
+ <h3>Why escaping is fragile</h3>
+ <p>Manual quote escaping depends on the database engine, connection character set, SQL mode, driver behavior, and exact query context. It is easy for one code path to miss a rule. Parameter binding avoids treating a value as SQL syntax in the first place and is the preferred primary defense.</p>
+ <div class="callout info"><b>Code-review habit:</b> search for raw query execution functions and dynamic SQL construction. Trace the values passed into them; do not judge safety solely by the HTML form or client-side validation.</div>
+
+</section>
+
+<section class="section searchable" id="contexts">
+ <div class="section-head"><div class="num">03</div><div><h2>Input contexts: identify where you are</h2><div class="muted small">The same test string behaves differently depending on query construction.</div></div></div>
+ <table><thead><tr><th>Context</th><th>Illustrative query fragment</th><th>What to understand</th></tr></thead><tbody>
+ <tr><td>Quoted string</td><td><code>name = '…'</code></td><td>Input is inside a quoted string literal.</td></tr>
+ <tr><td>Numeric</td><td><code>id = …</code></td><td>Input may be parsed as a number or expression.</td></tr>
+ <tr><td>LIKE pattern</td><td><code>name LIKE '%…%'</code></td><td>Wildcards and quoting can affect matching.</td></tr>
+ <tr><td>ORDER BY</td><td><code>ORDER BY …</code></td><td>Often expects an identifier or expression, not a normal value.</td></tr>
+ <tr><td>JSON / API</td><td><code>{"filter":"…"}</code></td><td>JSON parsing happens before query construction.</td></tr>
+ </tbody></table>
+ <div class="callout info">Do not start by pasting a long payload. First infer the context from normal application behavior, request structure, and controlled changes to one input at a time.</div>
+
+ <h3>Value position versus identifier position</h3>
+ <p>Prepared statements are designed to bind <i>values</i>. They generally cannot bind a table name, column name, or sort direction as if it were a normal value. If a user can choose a sort option, map a small set of accepted labels to fixed SQL fragments.</p>
+ <pre><code>allowed_sorts = {
+    "newest": "created_at DESC",
+    "price_low": "price ASC",
+    "price_high": "price DESC"
+}
+sort_sql = allowed_sorts.get(user_choice, "created_at DESC")
+query = "SELECT id, name FROM products ORDER BY " + sort_sql</code></pre>
+ <p>The dynamic fragment above is safe only because it is selected from a fixed allowlist, not copied from the user input. All ordinary filter values should still be bound as parameters.</p>
+ <h3>Context checklist</h3>
+ <ul><li>Is the input expected to be a string, integer, boolean, date, or enum?</li><li>Does the application place it inside quotes, outside quotes, or in an identifier position?</li><li>Is it used once, or reused in multiple query fragments?</li><li>Does a framework/ORM generate the query, or does custom code build it?</li><li>Can you confirm the final sink in source code or a controlled lab trace?</li></ul>
+
+</section>
+
+<section class="section searchable" id="detect">
+ <div class="section-head"><div class="num">04</div><div><h2>Detection workflow</h2><div class="muted small">A repeatable process beats random payload guessing.</div></div></div>
+ <div class="flow"><div class="step"><b>1 · Baseline</b><span class="small">capture normal request + response</span></div><div class="arrow">→</div><div class="step"><b>2 · Perturb</b><span class="small">change one input minimally</span></div><div class="arrow">→</div><div class="step"><b>3 · Compare</b><span class="small">status, body, timing, behavior</span></div><div class="arrow">→</div><div class="step"><b>4 · Validate</b><span class="small">repeat and rule out noise</span></div></div>
+ <h3>Useful observations</h3>
+ <ul><li>Does a harmless quote-like character change the response or produce a database-style error?</li><li>Does a true/false condition produce a stable difference in a controlled lab?</li><li>Does response time change consistently when a lab exercise is designed to demonstrate a delay?</li><li>Does the behavior persist across repeated requests and after removing unrelated variables?</li></ul>
+ <h3>Keep a test log</h3>
+ <pre><code>Target / lab:
+Endpoint + method:
+Parameter:
+Baseline response:
+Single change made:
+Observed difference:
+Repeat count:
+Evidence (request/response):
+Conclusion + confidence:</code></pre>
+ <div class="callout warning">A single 500 response or slow request is not proof. Application exceptions, rate limits, caching, network jitter, and backend load can create false positives.</div>
+
+ <h3>Build a baseline before testing</h3>
+ <p>Save the exact request and a normal response before changing anything. Record status code, response length, key text, result count, redirect location, and approximate timing. A baseline makes later comparisons meaningful.</p>
+ <table><thead><tr><th>Observation</th><th>Record</th><th>Common confounder</th></tr></thead><tbody>
+ <tr><td>Status</td><td>200, 302, 400, 500</td><td>Authentication expiry, CSRF failure, route validation</td></tr>
+ <tr><td>Body</td><td>Length, template, result marker</td><td>Dynamic timestamps, ads, personalization</td></tr>
+ <tr><td>Timing</td><td>Several samples, not one</td><td>Network jitter, cold cache, server load</td></tr>
+ <tr><td>Behavior</td><td>Rows, sorting, redirect, error</td><td>Business logic or rate limiting</td></tr>
+ </tbody></table>
+ <h3>One-variable-at-a-time discipline</h3>
+ <p>Keep method, headers, cookies, and unrelated parameters unchanged while investigating one candidate input. If you change five things at once, you will not know which change caused the response difference. Re-test the same observation and then try a control input.</p>
+ <div class="callout"><b>Evidence standard:</b> a credible finding has a repeatable input/output relationship, a plausible SQL explanation, and enough context for another tester to reproduce it.</div>
+
+</section>
+
+<section class="section searchable" id="union">
+ <div class="section-head"><div class="num">05</div><div><h2>UNION-based SQL injection</h2><div class="muted small">Understand column alignment, compatible types, and visible output.</div></div></div>
+ <p class="lead"><code>UNION</code> combines rows from two SELECT result sets. For the operation to work, both SELECT statements must return the same number of columns, with compatible data types in corresponding positions.</p>
+ <h3>Conceptual alignment</h3>
+ <pre><code><span class="sql-comment">-- Original result shape (3 columns)</span>
+<span class="sql-key">SELECT</span> id, title, category <span class="sql-key">FROM</span> articles
+
+<span class="sql-comment">-- A UNION branch must match that shape</span>
+<span class="sql-key">UNION SELECT</span> value_a, value_b, value_c</code></pre>
+ <div class="grid3">
+  <div class="tile"><span class="pill">Rule 1</span><h3>Same column count</h3><p>Both SELECT branches need the same number of result columns.</p></div>
+  <div class="tile"><span class="pill">Rule 2</span><h3>Compatible types</h3><p>Each position must be type-compatible for the DBMS.</p></div>
+  <div class="tile"><span class="pill">Rule 3</span><h3>Visible position</h3><p>The application may render only some returned columns.</p></div>
+ </div>
+ <h3>Finding the number of columns — reasoning</h3>
+ <p>In an authorized lab, two common educational approaches are to vary an ORDER BY index and observe when the query becomes invalid, or to add NULL placeholders to a UNION branch until the result shape is accepted. NULL is useful in demonstrations because it is broadly type-compatible, though DBMS and query details still matter.</p>
+ <pre><code><span class="sql-comment">-- Illustrative lab progression; adjust only inside a training target</span>
+ORDER BY 1
+ORDER BY 2
+ORDER BY 3
+
+<span class="sql-comment">-- Then reason about a matching result shape</span>
+UNION SELECT NULL, NULL, NULL</code></pre>
+ <h3>Locate the displayed column</h3>
+ <p>Once a matching shape is established, use harmless marker values in a lab and inspect which response field or page region displays each position. A marker is easier to recognize than a real value. The visible output may be HTML, a JSON property, or a hidden field in the response.</p>
+ <h3>UNION vs UNION ALL</h3>
+ <table><thead><tr><th>UNION</th><th>UNION ALL</th></tr></thead><tbody><tr><td>Removes duplicate rows from combined output.</td><td>Keeps duplicate rows; often avoids the de-duplication step.</td></tr><tr><td>May change row count and ordering expectations.</td><td>Can preserve repeated marker rows.</td></tr></tbody></table>
+ <details><summary>Common reasons a UNION attempt fails</summary><div class="detail-body"><ul><li>Incorrect number of selected columns.</li><li>Incompatible types at one or more positions.</li><li>The original query has grouping, ordering, or other clauses that change where a UNION can be placed.</li><li>Output is not reflected in the page, even though the query executes.</li><li>Application error handling hides the database error.</li></ul></div></details>
+ <div class="callout danger"><b>Scope note:</b> Use these techniques to solve intentionally vulnerable exercises. Do not use discovered access to enumerate or extract real users' records, secrets, or production data.</div>
+
+ <h3>UNION column alignment: a worked reasoning example</h3>
+ <p>Imagine a lab page displays a product card from a query that returns three fields: a numeric identifier, a title, and a category label. A UNION branch must produce three positions too. The first position aligns with the identifier, the second with the title, and the third with the category label.</p>
+ <pre><code>SELECT product_id, title, category
+FROM catalog
+WHERE category = 'training';
+
+<span class="sql-comment">-- Conceptual second result set: same three positions</span>
+SELECT 101, 'Marker title', 'Marker category';</code></pre>
+ <p>In a lab, a harmless marker helps determine which returned position is reflected by the page. If the page renders only the title, a marker in that position is more informative than putting arbitrary values everywhere.</p>
+ <h3>Why NULL placeholders are taught</h3>
+ <p>When the data type of each position is unknown, NULL is a useful neutral placeholder in many DBMSs. It does not guarantee success: the surrounding query, DBMS rules, expression context, and application behavior still matter. If a position requires a particular type, a compatible lab-safe literal may be needed.</p>
+ <h3>ORDER BY index vs UNION placeholder progression</h3>
+ <div class="grid2">
+  <div class="tile"><h3>ORDER BY method</h3><p>Tests whether an ordinal refers to an output column. A valid index generally works; an index beyond the result width causes an error in a lab that exposes it.</p><p><b>Strength:</b> conceptually reveals result width without building a second SELECT list.</p><p><b>Limitation:</b> errors may be hidden; existing ORDER BY clauses or query structure can complicate interpretation.</p></div>
+  <div class="tile"><h3>UNION placeholder method</h3><p>Builds a second SELECT result shape with increasing placeholder count until the DBMS accepts the shape in the exercise.</p><p><b>Strength:</b> directly teaches the UNION arity requirement.</p><p><b>Limitation:</b> type compatibility and query placement can cause failures unrelated to the count.</p></div>
+ </div>
+ <h3>Result shape is not page layout</h3>
+ <p>A database can return several columns while the application prints only one. A response may also transform a value, escape it, place it in JSON, or suppress it entirely. Separate these questions: did the SQL branch execute, what shape did it return, and which fields does the application render?</p>
+ <details><summary>UNION troubleshooting checklist</summary><div class="detail-body"><ol><li>Confirm you are testing the correct parameter and request path.</li><li>Check whether the original query is string or numeric context.</li><li>Reason about where the original statement ends and where a new SELECT could legally appear.</li><li>Verify the number of output expressions.</li><li>Check type compatibility position by position.</li><li>Account for existing ORDER BY, GROUP BY, LIMIT, or nested query structure.</li><li>Inspect the raw response, not only the visual page.</li><li>Repeat with a known baseline to exclude transient failures.</li></ol></div></details>
+ <div class="callout info"><b>CTF note:</b> do not jump to schema enumeration before understanding the query shape. First prove the result shape with benign markers, then follow the challenge's intended objective.</div>
+
+</section>
+
+<section class="section searchable" id="fingerprint">
+ <div class="section-head"><div class="num">06</div><div><h2>DBMS fingerprinting</h2><div class="muted small">Syntax and metadata differ between database engines.</div></div></div>
+ <table><thead><tr><th>DBMS</th><th>Common clues</th><th>Metadata model</th></tr></thead><tbody>
+ <tr><td>MySQL / MariaDB</td><td><code>DATABASE()</code>, backtick identifiers</td><td><code>information_schema</code></td></tr>
+ <tr><td>PostgreSQL</td><td><code>version()</code>, <code>current_database()</code>, rich casts</td><td><code>information_schema</code> + <code>pg_catalog</code></td></tr>
+ <tr><td>Microsoft SQL Server</td><td><code>@@VERSION</code>, <code>DB_NAME()</code>, T-SQL</td><td><code>sys.tables</code>, <code>sys.columns</code></td></tr>
+ <tr><td>SQLite</td><td><code>sqlite_version()</code>, embedded DB use</td><td><code>sqlite_master</code>, PRAGMA</td></tr>
+ <tr><td>Oracle</td><td><code>v$version</code>, <code>DUAL</code></td><td><code>ALL_TABLES</code>, <code>ALL_TAB_COLUMNS</code></td></tr>
+ </tbody></table>
+ <div class="callout info">Fingerprint from multiple clues: error wording, observed syntax, application stack, and lab-provided hints. One clue alone can be misleading, and error messages may be customized.</div>
+ <h3>Safe identification examples</h3>
+ <pre><code><span class="sql-comment">-- Run only in your own database / sandbox</span>
+<span class="sql-comment">-- MySQL / MariaDB</span>
+SELECT VERSION(), DATABASE();
+
+<span class="sql-comment">-- PostgreSQL</span>
+SELECT version(), current_database();
+
+<span class="sql-comment">-- SQL Server</span>
+SELECT @@VERSION, DB_NAME();
+
+<span class="sql-comment">-- SQLite</span>
+SELECT sqlite_version();
+
+<span class="sql-comment">-- Oracle</span>
+SELECT * FROM v$version;</code></pre>
+
+ <h3>Fingerprinting decision process</h3>
+ <ol><li>Collect passive clues first: application framework, database driver names in stack traces, error format, and deployment hints.</li><li>Compare syntax and built-in function clues only inside the authorized lab.</li><li>Check whether the clue is consistent with a second independent observation.</li><li>Record confidence as low, medium, or high rather than declaring a DBMS from one error.</li></ol>
+ <h3>Why the DBMS matters</h3>
+ <p>String concatenation, identifier quoting, pagination, catalog views, function names, error behavior, and multi-statement support vary. A technique that works on MySQL may fail on PostgreSQL or SQL Server without indicating that the input is safe.</p>
+ <table><thead><tr><th>Feature</th><th>What varies</th></tr></thead><tbody>
+ <tr><td>Identifier quoting</td><td>Backticks, double quotes, or bracket notation depending on engine and settings.</td></tr>
+ <tr><td>Pagination</td><td><code>LIMIT</code>, <code>OFFSET/FETCH</code>, or row-number patterns.</td></tr>
+ <tr><td>String functions</td><td>Function names, argument order, and concatenation operators.</td></tr>
+ <tr><td>Catalog access</td><td>Information schema, system catalogs, views, and privilege visibility.</td></tr>
+ <tr><td>Errors</td><td>Different wording and sometimes different error classes; applications may mask them.</td></tr>
+ </tbody></table>
+
+</section>
+
+<section class="section searchable" id="metadata">
+ <div class="section-head"><div class="num">07</div><div><h2>Metadata: databases, tables, columns</h2><div class="muted small">Learn the catalog hierarchy using your own sandbox database.</div></div></div>
+ <p>Metadata is information describing the database structure. In a lab, it helps you understand schema organization without guessing table names. Permissions determine what a database account can see.</p>
+ <h3>MySQL / MariaDB examples</h3>
+ <pre><code><span class="sql-comment">-- Schemas visible to the current account</span>
+SELECT schema_name FROM information_schema.schemata;
+
+<span class="sql-comment">-- Tables in a chosen schema</span>
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = DATABASE();
+
+<span class="sql-comment">-- Columns in a chosen table</span>
+SELECT column_name, data_type
+FROM information_schema.columns
+WHERE table_schema = DATABASE()
+  AND table_name = 'products';</code></pre>
+ <h3>Equivalent catalog locations</h3>
+ <table><thead><tr><th>DBMS</th><th>Table discovery</th><th>Column discovery</th></tr></thead><tbody>
+ <tr><td>PostgreSQL</td><td><code>information_schema.tables</code> / <code>pg_catalog.pg_tables</code></td><td><code>information_schema.columns</code> / <code>pg_attribute</code></td></tr>
+ <tr><td>SQL Server</td><td><code>sys.tables</code></td><td><code>sys.columns</code></td></tr>
+ <tr><td>SQLite</td><td><code>sqlite_master</code></td><td><code>PRAGMA table_info(table_name)</code></td></tr>
+ <tr><td>Oracle</td><td><code>USER_TABLES</code> / <code>ALL_TABLES</code></td><td><code>USER_TAB_COLUMNS</code> / <code>ALL_TAB_COLUMNS</code></td></tr>
+ </tbody></table>
+ <div class="callout warning"><b>Important distinction:</b> catalog visibility depends on account privileges. A missing table in metadata does not always prove it does not exist; it may simply be outside the current account's visibility.</div>
+
+ <h3>Metadata discovery in your own database: MySQL example</h3>
+ <p>Use the following in a local database account you control. It demonstrates how catalog queries work and how to narrow a result to one schema and table.</p>
+ <pre><code><span class="sql-comment">-- List tables in the active database</span>
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = DATABASE()
+ORDER BY table_name;
+
+<span class="sql-comment">-- Inspect a table's column definitions</span>
+SELECT ordinal_position, column_name, data_type, is_nullable
+FROM information_schema.columns
+WHERE table_schema = DATABASE()
+  AND table_name = 'products'
+ORDER BY ordinal_position;</code></pre>
+ <h3>Think in layers</h3>
+ <div class="flow"><div class="step"><b>Schema</b><span class="small">Which namespace?</span></div><div class="arrow">→</div><div class="step"><b>Table</b><span class="small">Which object?</span></div><div class="arrow">→</div><div class="step"><b>Columns</b><span class="small">Which fields + types?</span></div><div class="arrow">→</div><div class="step"><b>Rows</b><span class="small">Which records?</span></div></div>
+ <p>For learning, inspect a toy table such as <code>products</code> or <code>demo_users</code> that contains synthetic values. Do not use schema discovery as a reason to read production records or secrets.</p>
+ <h3>Catalog query gotchas</h3>
+ <ul><li>Catalogs can contain objects from multiple schemas; always scope deliberately.</li><li>Object names may be case-sensitive depending on DBMS and configuration.</li><li>Views, temporary tables, and system tables may appear differently from ordinary tables.</li><li>The current account may not have visibility into every object.</li><li>Column order is not a substitute for an explicit SELECT list in application code.</li></ul>
+
+</section>
+
+<section class="section searchable" id="error">
+ <div class="section-head"><div class="num">08</div><div><h2>Error-based SQL injection</h2><div class="muted small">When database errors become an observable side channel.</div></div></div>
+ <p>Error-based behavior occurs when a crafted input causes a database error whose message or difference is reflected by the application. In a training lab, the error can reveal query context, type expectations, or DBMS behavior.</p>
+ <div class="grid2">
+  <div class="tile"><h3>Useful signal</h3><p>Repeatable database-specific error, consistent with the tested parameter and controlled input.</p></div>
+  <div class="tile"><h3>Weak signal</h3><p>Generic HTTP 500, blank page, or one-off failure with no evidence that SQL caused it.</p></div>
+ </div>
+ <h3>Validation sequence</h3>
+ <ol><li>Record a normal baseline.</li><li>Change one input by a minimal amount.</li><li>Compare response body, status, and server behavior.</li><li>Repeat to rule out transient application failures.</li><li>Use only the lab's intended proof objective; avoid pulling unrelated data.</li></ol>
+ <div class="callout info">Production applications should return generic errors to users and log detailed diagnostics securely on the server side.</div>
+
+ <h3>Interpreting errors carefully</h3>
+ <p>Database errors can indicate syntax problems, invalid column references, type conversion failures, constraint violations, or permission errors. These categories mean different things. A syntax error may suggest the input altered query parsing; a permission error may indicate the query reached an object but the account lacks access.</p>
+ <table><thead><tr><th>Observed behavior</th><th>Possible interpretation</th><th>Next safe check</th></tr></thead><tbody>
+ <tr><td>Generic 500 page</td><td>Any unhandled application exception</td><td>Compare baseline and server-side lab logs.</td></tr>
+ <tr><td>Database syntax message</td><td>SQL parser rejected the statement</td><td>Check context and reproduce with one controlled change.</td></tr>
+ <tr><td>Type conversion message</td><td>Expression types may not align</td><td>Review expected type and query position.</td></tr>
+ <tr><td>Permission denied</td><td>DB account cannot access an object/action</td><td>Review intended lab account permissions.</td></tr>
+ </tbody></table>
+ <p>Do not infer a successful exploit merely because an error appears. Error-based SQLi requires a controlled relationship between the input and the database error, not simply a crash.</p>
+
+</section>
+
+<section class="section searchable" id="blind">
+ <div class="section-head"><div class="num">09</div><div><h2>Blind SQL injection</h2><div class="muted small">The application does not show query output directly.</div></div></div>
+ <p>Blind SQLi is inferred from a change in application behavior rather than a visible database result. The two main teaching patterns are Boolean-based and time-based inference.</p>
+ <div class="grid2">
+  <div class="tile"><span class="pill">Boolean-based</span><h3>True / false response difference</h3><p>A condition changes a stable observable property, such as a page template, result count, or response marker.</p><div class="flow"><div class="step"><b>Condition true</b><span class="small">Response A</span></div><div class="arrow">↔</div><div class="step"><b>Condition false</b><span class="small">Response B</span></div></div></div>
+  <div class="tile"><span class="pill">Time-based</span><h3>Controlled delay difference</h3><p>A lab demonstrates a measurable delay when a condition is true. Network noise must be accounted for.</p><div class="flow"><div class="step"><b>Control</b><span class="small">normal timing</span></div><div class="arrow">↔</div><div class="step"><b>Test</b><span class="small">repeatable delay?</span></div></div></div>
+ </div>
+ <h3>How to avoid false conclusions</h3>
+ <ul><li>Use several repeated observations rather than a single response.</li><li>Compare against a baseline and, where possible, an equivalent control request.</li><li>Watch for caching, rate limits, retries, and variable backend load.</li><li>Keep the proof minimal and stop once the lab objective is established.</li></ul>
+ <div class="callout warning">Time-based tests can be noisy and expensive. Do not create load or run high-volume inference against systems you do not own or have permission to test.</div>
+
+ <h3>Boolean inference: the logic behind the signal</h3>
+ <p>Suppose a lab page shows a known message when a database condition is true and a different message when it is false. The tester is not reading a database value directly; they are observing a one-bit signal. Repeating a controlled test helps establish that the difference is caused by the condition.</p>
+ <pre><code>Condition evaluated by the lab
+          |
+      +---+---+
+      |       |
+    TRUE    FALSE
+      |       |
+  Response A Response B</code></pre>
+ <p>In more advanced demonstrations, a sequence of yes/no questions can narrow down an unknown property. This is why blind techniques can be slow: each observation carries limited information, and noisy responses can corrupt the inference.</p>
+ <h3>Timing inference: measure, don't guess</h3>
+ <p>For a time-based lab, collect a set of baseline timings and a set of test timings. Compare medians rather than relying on one request. Keep concurrency low, obey lab limits, and stop if the exercise environment becomes unstable.</p>
+ <div class="callout warning"><b>Noise sources:</b> DNS, TLS setup, proxy overhead, queueing, server load, caching, rate limiting, and retries. A single slow request is not evidence of a time-based SQL condition.</div>
+ <h3>When blind testing is the right branch</h3>
+ <ul><li>The response does not visibly render query output.</li><li>Errors are suppressed or normalized.</li><li>A repeatable Boolean difference or timing signal exists.</li><li>You have a low-impact way to confirm the behavior in scope.</li></ul>
+
+</section>
+
+<section class="section searchable" id="advanced">
+ <div class="section-head"><div class="num">10</div><div><h2>Advanced SQLi patterns</h2><div class="muted small">Recognize the pattern and its risk; practice in purpose-built labs.</div></div></div>
+ <details open><summary>Second-order SQL injection</summary><div class="detail-body"><p>Input is stored safely or apparently harmless at first, then later retrieved and inserted into a different SQL statement unsafely. The vulnerable sink may be far from the original input point.</p><p><b>Investigation idea:</b> trace data from entry → storage → later retrieval → query construction. Test only with a controlled lab record.</p></div></details>
+ <details><summary>Out-of-band (OOB) behavior</summary><div class="detail-body"><p>In some environments, the database can trigger an external network interaction that becomes an observable signal. This depends on DBMS features, network egress, privileges, and configuration.</p><p><b>Defensive focus:</b> restrict database network egress, minimize privileges, and monitor unexpected outbound connections.</p></div></details>
+ <details><summary>Stacked queries</summary><div class="detail-body"><p>Some drivers and database configurations allow multiple statements in one call; others disallow or restrict this. It is not a universal SQLi capability.</p><p><b>Defensive focus:</b> parameterize values, disable multi-statement execution where unnecessary, and keep database privileges narrow.</p></div></details>
+ <details><summary>Stored procedures and dynamic SQL</summary><div class="detail-body"><p>Stored procedures are not automatically safe. A procedure that concatenates untrusted input into dynamic SQL can still be injectable.</p><p><b>Defensive focus:</b> bind parameters inside dynamic SQL and validate identifiers with strict allowlists.</p></div></details>
+ <details><summary>Second-order vs first-order</summary><div class="detail-body"><table><tr><th>First-order</th><th>Second-order</th></tr><tr><td>Input affects a query during the same request path.</td><td>Input is stored and affects a later query path.</td></tr><tr><td>Often easier to connect input and sink.</td><td>Requires tracing lifecycle and later use.</td></tr></table></div></details>
+
+ <h3>Second-order SQLi: trace across requests</h3>
+ <div class="flow"><div class="step"><b>Request 1</b><span class="small">user submits value</span></div><div class="arrow">→</div><div class="step"><b>Storage</b><span class="small">value saved</span></div><div class="arrow">→</div><div class="step"><b>Request 2</b><span class="small">stored value loaded</span></div><div class="arrow">→</div><div class="step"><b>Unsafe sink</b><span class="small">dynamic SQL built</span></div></div>
+ <p>The first request may appear harmless because the value is stored as data. The later feature—an admin search, report generator, export, or profile lookup—may concatenate that stored value into a new SQL statement. This is why testing only the initial form can miss the flaw.</p>
+ <h3>Stored procedures: safe does not mean automatic</h3>
+ <p>A stored procedure that uses fixed SQL and bound parameters can be safe. A procedure that constructs a SQL string and executes it dynamically can reintroduce the same injection risk as application-side concatenation. Review the dynamic statement and how each input is supplied.</p>
+ <h3>OOB and stacked queries: capability is environment-dependent</h3>
+ <p>Out-of-band behavior requires a permitted external channel and appropriate DBMS capabilities. Stacked statements require driver and server support. Neither should be assumed from the mere presence of SQL injection. For a report, describe only what was actually demonstrated in the authorized environment.</p>
+
+</section>
+
+<section class="section searchable" id="filters">
+ <div class="section-head"><div class="num">11</div><div><h2>Filters, encoding, and WAFs</h2><div class="muted small">Understand normalization; do not treat bypass strings as a substitute for analysis.</div></div></div>
+ <p>Input may pass through several transformations: URL decoding, JSON parsing, Unicode handling, application validation, framework normalization, and WAF inspection. A mismatch between layers can create security gaps.</p>
+ <div class="flow"><div class="step"><b>Raw request</b><span class="small">bytes on the wire</span></div><div class="arrow">→</div><div class="step"><b>Decode / parse</b><span class="small">URL, JSON, Unicode</span></div><div class="arrow">→</div><div class="step"><b>Validate</b><span class="small">type + allowlist</span></div><div class="arrow">→</div><div class="step"><b>Bind parameter</b><span class="small">SQL data value</span></div></div>
+ <h3>What to document in a lab</h3>
+ <ul><li>Which layer changes or rejects the input?</li><li>Does the server decode once or more than once?</li><li>Is validation based on a type/allowlist, or on fragile character blacklists?</li><li>Does the application use parameter binding at the final SQL sink?</li></ul>
+ <div class="callout warning">A WAF is a compensating control, not the primary fix. Do not rely on character stripping or blacklist filters to make dynamically concatenated SQL safe.</div>
+
+ <h3>Normalization mismatch example</h3>
+ <p>Imagine a filter checks a value before URL decoding, while the application decodes it later. The filter and the SQL sink are then making decisions about different representations of the same input. Similar mismatches can occur with double decoding, Unicode normalization, JSON escaping, and inconsistent character sets.</p>
+ <h3>Security review questions</h3>
+ <ul><li>At which layer is the input decoded, and how many times?</li><li>Does validation happen before or after canonicalization?</li><li>Are all application routes using the same validation rules?</li><li>Does the database driver bind the final value, or is it concatenated after validation?</li><li>Are logs recording raw input safely without creating log injection or exposing secrets?</li></ul>
+ <div class="callout info">Prefer canonicalize → validate expected type/allowlist → bind as a parameter. A WAF may add detection and blocking, but it cannot reliably repair unsafe query construction.</div>
+
+</section>
+
+<section class="section searchable" id="tools">
+ <div class="section-head"><div class="num">12</div><div><h2>Tools and lab setup</h2><div class="muted small">Use tools to observe and validate, not to replace understanding.</div></div></div>
+ <div class="grid2">
+  <div class="tile"><h3>Burp Suite</h3><p>Intercept requests, edit parameters, compare responses, and keep a reproducible request history.</p><p class="small"><a href="https://portswigger.net/burp" target="_blank" rel="noopener">Official site ↗</a></p></div>
+  <div class="tile"><h3>OWASP ZAP</h3><p>Proxy and inspect application traffic; useful for learning request/response structure.</p><p class="small"><a href="https://www.zaproxy.org/" target="_blank" rel="noopener">Official site ↗</a></p></div>
+  <div class="tile"><h3>SQLmap</h3><p>Automation framework for authorized testing. Learn what a finding means before trusting tool output.</p><p class="small"><a href="https://sqlmap.org/" target="_blank" rel="noopener">Official site ↗</a></p></div>
+  <div class="tile"><h3>Docker / local lab</h3><p>Run intentionally vulnerable applications in an isolated environment you control.</p><p class="small"><a href="https://owasp.org/www-project-juice-shop/" target="_blank" rel="noopener">OWASP Juice Shop ↗</a></p></div>
+ </div>
+ <h3>Suggested practice environment</h3>
+ <ol><li>Start with PortSwigger Web Security Academy SQL injection labs.</li><li>Use Burp Repeater to understand one request at a time.</li><li>Keep a notes file with the parameter, hypothesis, evidence, and conclusion.</li><li>Move to a local intentionally vulnerable app after you understand the lab's learning objective.</li></ol>
+ <p>Learning resources: <a href="https://portswigger.net/web-security/sql-injection" target="_blank" rel="noopener">PortSwigger SQLi learning path</a> · <a href="https://owasp.org/www-project-web-security-testing-guide/" target="_blank" rel="noopener">OWASP Web Security Testing Guide</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP Prevention Cheat Sheet</a>.</p>
+
+ <h3>Burp Repeater: a disciplined loop</h3>
+ <ol><li>Capture a normal request in Proxy history.</li><li>Send it to Repeater and preserve an untouched baseline tab.</li><li>Duplicate the request before each experiment.</li><li>Change one parameter only and add a short note to the tab name or your notebook.</li><li>Compare status, response length, response content, and timing.</li><li>Save only the minimum evidence needed for the lab write-up.</li></ol>
+ <h3>Automation: where SQLmap fits</h3>
+ <p>SQLmap can help automate detection in authorized environments, but its output is a hypothesis to verify—not a substitute for understanding. Start with a single in-scope request and a specific parameter. Read the tool's technique and confidence output, compare with manual observations, and do not run broad enumeration or data-dumping options against systems outside your explicit scope.</p>
+ <div class="callout warning">Automation can generate many requests quickly. Follow the event's rules, use conservative settings, and stop if the target is unstable or the scope is unclear.</div>
+ <h3>Keep your workspace reproducible</h3>
+ <p>Use a private team repository for notes, sanitized request examples, and challenge write-ups. Avoid committing live session cookies, personal data, API keys, or flags if event rules prohibit sharing. Use one issue or note per endpoint and record who is investigating it.</p>
+
+</section>
+
+<section class="section searchable" id="workflow">
+ <div class="section-head"><div class="num">13</div><div><h2>End-to-end methodology</h2><div class="muted small">A compact decision path for each suspected input.</div></div></div>
+ <div class="flow"><div class="step"><b>Map</b><span class="small">endpoint, method, inputs</span></div><div class="arrow">→</div><div class="step"><b>Baseline</b><span class="small">save normal response</span></div><div class="arrow">→</div><div class="step"><b>Probe</b><span class="small">minimal controlled change</span></div><div class="arrow">→</div><div class="step"><b>Classify</b><span class="small">error / UNION / blind</span></div><div class="arrow">→</div><div class="step"><b>Confirm</b><span class="small">repeatable evidence</span></div><div class="arrow">→</div><div class="step"><b>Report</b><span class="small">impact + remediation</span></div></div>
+ <h3>Decision tree</h3>
+ <div class="grid2">
+  <div class="tile"><h3>Is output visible?</h3><p><b>Yes:</b> in-band behavior may be observable. In a lab, determine whether errors or a UNION result shape explain the response.</p><p><b>No:</b> check for a stable true/false difference or a controlled timing signal.</p></div>
+  <div class="tile"><h3>Is the behavior repeatable?</h3><p><b>Yes:</b> collect the minimum evidence needed to demonstrate the issue.</p><p><b>No:</b> investigate noise, caching, application errors, or a mistaken hypothesis before claiming SQLi.</p></div>
+ </div>
+ <div class="callout"><b>Stop condition:</b> once you have reliable proof of the vulnerability and its safe impact in the lab, stop. More data extraction is not needed to prove the point.</div>
+
+ <h3>Detailed investigation checklist</h3>
+ <div class="checklist">
+  <label><input type="checkbox"> Confirm the asset, route, and testing permission/scope.</label>
+  <label><input type="checkbox"> Map parameters across query string, body, JSON, cookies, and headers.</label>
+  <label><input type="checkbox"> Save a clean baseline request and response.</label>
+  <label><input type="checkbox"> Identify expected input type and likely SQL context.</label>
+  <label><input type="checkbox"> Change one variable and compare repeatably.</label>
+  <label><input type="checkbox"> Classify the observable behavior without overclaiming.</label>
+  <label><input type="checkbox"> Confirm DBMS clues only when relevant and supported by evidence.</label>
+  <label><input type="checkbox"> Demonstrate minimum safe impact in the lab.</label>
+  <label><input type="checkbox"> Capture sanitized evidence and document uncertainty.</label>
+  <label><input type="checkbox"> Stop testing and write remediation once proof is sufficient.</label>
+ </div>
+ <h3>Confidence ladder</h3>
+ <table><thead><tr><th>Level</th><th>Evidence</th><th>How to phrase it</th></tr></thead><tbody>
+ <tr><td>Low</td><td>One unusual response or isolated error</td><td>“Potential input-handling anomaly; more validation required.”</td></tr>
+ <tr><td>Medium</td><td>Repeatable behavior correlated with controlled input changes</td><td>“Behavior is consistent with a possible SQL injection path.”</td></tr>
+ <tr><td>High</td><td>Repeatable, controlled proof tied to SQL parsing or evaluation in scope</td><td>“SQL injection confirmed in the tested parameter and workflow.”</td></tr>
+ </tbody></table>
+
+</section>
+
+<section class="section searchable" id="ctf">
+ <div class="section-head"><div class="num">14</div><div><h2>CTF playbook</h2><div class="muted small">How to work efficiently with a team and avoid duplicated effort.</div></div></div>
+ <h3>Suggested three-player split</h3>
+ <div class="grid3">
+  <div class="tile"><span class="pill">Player A</span><h3>Recon &amp; mapping</h3><p>Map routes, parameters, forms, API endpoints, and normal application behavior. Share exact request examples.</p></div>
+  <div class="tile"><span class="pill">Player B</span><h3>SQLi analysis</h3><p>Investigate likely injection points, query context, DBMS clues, and lab-specific behavior.</p></div>
+  <div class="tile"><span class="pill">Player C</span><h3>Validation &amp; notes</h3><p>Reproduce findings, maintain the shared log, check alternate hypotheses, and record flag submission status.</p></div>
+ </div>
+ <p>Rotate roles between challenges so every player learns the full workflow. One person should own the final write-up and flag coordination to avoid duplicate submissions.</p>
+ <h3>Shared finding template</h3>
+ <pre><code>Challenge:
+Endpoint / method:
+Parameter:
+Hypothesis:
+Evidence (request + response):
+DBMS clue:
+Technique category:
+What worked / what failed:
+Flag status: found / verified / submitted
+Owner:
+Next action:</code></pre>
+ <div class="callout info">For team collaboration, use a private repository or shared document with access limited to teammates. Keep secrets and flags out of public commits; follow the event's rules for sharing and submission.</div>
+
+ <h3>Team workflow: one source of truth</h3>
+ <div class="flow"><div class="step"><b>Recon board</b><span class="small">routes + parameters</span></div><div class="arrow">→</div><div class="step"><b>Investigation notes</b><span class="small">hypotheses + evidence</span></div><div class="arrow">→</div><div class="step"><b>Verification</b><span class="small">second player reproduces</span></div><div class="arrow">→</div><div class="step"><b>Flag owner</b><span class="small">single submitter logs status</span></div></div>
+ <p>Give every finding a short ID such as <code>WEB-03</code>. Record the endpoint, parameter, current owner, evidence link, next action, and status. A teammate should be able to continue from the notes without asking the original investigator to repeat the whole process.</p>
+ <h3>Suggested status labels</h3>
+ <p><code>TODO</code> → <code>TESTING</code> → <code>NEEDS-REVIEW</code> → <code>CONFIRMED</code> → <code>FLAG-SUBMITTED</code>. Keep “found” separate from “submitted” so the team does not assume the event platform accepted a flag when it has not.</p>
+ <div class="callout info"><b>Division principle:</b> split investigation work, not the responsibility for learning. Every player should understand the final exploit chain and be able to explain it during the write-up.</div>
+
+</section>
+
+<section class="section searchable" id="defense">
+ <div class="section-head"><div class="num">15</div><div><h2>Prevention and secure coding</h2><div class="muted small">The most important chapter for building and reviewing real applications.</div></div></div>
+ <div class="grid2">
+  <div class="tile"><h3>1. Parameterized queries</h3><p>Keep SQL structure separate from user-controlled values.</p></div>
+  <div class="tile"><h3>2. Allowlist identifiers</h3><p>For dynamic column names or sort directions, map user choices to known-safe identifiers.</p></div>
+  <div class="tile"><h3>3. Least privilege</h3><p>Application DB accounts should have only the permissions they need.</p></div>
+  <div class="tile"><h3>4. Safe error handling</h3><p>Do not expose SQL statements, stack traces, or database internals to users.</p></div>
+  <div class="tile"><h3>5. Defense in depth</h3><p>Use validation, secure ORM patterns, monitoring, and carefully configured database access.</p></div>
+  <div class="tile"><h3>6. Test the sink</h3><p>Review the final query execution path, not just the front-end form validation.</p></div>
+ </div>
+ <pre><code><span class="sql-comment"># Conceptual parameterized example (Python DB-API style)</span>
+cursor.execute(
+    "SELECT id, name FROM users WHERE email = %s",
+    (email_value,)
+)</code></pre>
+ <div class="callout info">Placeholders vary by language and database driver: <code>?</code>, <code>%s</code>, <code>$1</code>, and named parameters are all used in different ecosystems. Follow your driver's documentation.</div>
+
+ <h3>Defensive code-review examples</h3>
+ <div class="grid2">
+  <div class="tile"><span class="pill">Unsafe idea</span><p>Build a SQL string by inserting raw input into the statement.</p><p class="muted small">Risk: input may become SQL syntax.</p></div>
+  <div class="tile"><span class="pill">Preferred</span><p>Keep a fixed query template and bind the input as a parameter.</p><p class="muted small">Benefit: the database treats the supplied value as data.</p></div>
+ </div>
+ <h3>What parameterization does not solve by itself</h3>
+ <ul><li>It does not authorize a user to access records they should not see; access-control checks are still required.</li><li>It does not safely parameterize arbitrary table or column identifiers; use a strict allowlist for those.</li><li>It does not replace output encoding for HTML or JavaScript contexts.</li><li>It does not make excessive database privileges safe; use least privilege.</li><li>It does not remove the need for logging, monitoring, and regression tests.</li></ul>
+ <h3>Regression test idea</h3>
+ <p>For each fixed vulnerable path, add a test that submits unusual but valid input and confirms it is treated as a literal value. Also test that sort/filter choices outside the allowlist are rejected or mapped to a safe default. Verify the query path itself rather than relying only on the page's visible output.</p>
+
+</section>
+
+<section class="section searchable" id="report">
+ <div class="section-head"><div class="num">16</div><div><h2>Vulnerability report template</h2><div class="muted small">A good report is reproducible, scoped, and evidence-led.</div></div></div>
+ <pre><code>Title:
+SQL Injection in [endpoint / parameter]
+
+Summary:
+A user-controlled value reaches a SQL query without safe parameter binding.
+
+Affected asset:
+[host, route, method, parameter]
+
+Preconditions:
+[account role / workflow / required state]
+
+Reproduction:
+[minimum authorized-lab steps]
+
+Evidence:
+[redacted request and response excerpts]
+
+Impact:
+[what the demonstrated behavior allows; avoid speculation]
+
+Severity rationale:
+[scope, privileges, exposure, and demonstrated impact]
+
+Remediation:
+[parameterized query, allowlist identifiers, least privilege]
+
+Retest:
+[how to verify the fix]</code></pre>
+ <div class="callout warning">Redact session cookies, authorization headers, personal data, and secrets from screenshots and shared reports.</div>
+
+ <h3>Evidence package: what to attach</h3>
+ <ul><li>One normal baseline request and response.</li><li>One minimal reproduction request and corresponding response.</li><li>Clear indication of the exact parameter and workflow.</li><li>Timestamp and environment (lab/CTF/staging) where relevant.</li><li>Redaction of cookies, tokens, credentials, and unrelated user data.</li><li>A concise explanation of why the behavior demonstrates SQL injection.</li></ul>
+ <h3>Impact should be evidence-based</h3>
+ <p>Separate demonstrated impact from theoretical worst-case impact. For example, a lab proof that changes a query condition does not automatically prove access to every database table or operating-system command execution. Describe the account privileges, reachable data, and demonstrated behavior accurately.</p>
+
+</section>
+
+<section class="section searchable" id="glossary">
+ <div class="section-head"><div class="num">17</div><div><h2>Quick glossary</h2><div class="muted small">Terms worth knowing without hesitation.</div></div></div>
+ <table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody>
+ <tr><td>DBMS</td><td>Database Management System, such as MySQL or PostgreSQL.</td></tr>
+ <tr><td>Schema</td><td>Logical namespace / structure containing database objects.</td></tr>
+ <tr><td>Metadata</td><td>Information describing schemas, tables, columns, and types.</td></tr>
+ <tr><td>Injection point</td><td>Input location that reaches a query unsafely.</td></tr>
+ <tr><td>UNION</td><td>Combines result rows from compatible SELECT statements.</td></tr>
+ <tr><td>Blind SQLi</td><td>Injection inferred from behavior rather than directly displayed output.</td></tr>
+ <tr><td>Second-order</td><td>Stored input affects a later query.</td></tr>
+ <tr><td>OOB</td><td>Out-of-band signal through a separate channel.</td></tr>
+ <tr><td>Prepared statement</td><td>SQL statement whose values are bound separately from its structure.</td></tr>
+ <tr><td>WAF</td><td>Web Application Firewall; a filtering layer, not a substitute for safe SQL construction.</td></tr>
+ </tbody></table>
+
+ <h3>More terms that appear in write-ups</h3>
+ <table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody>
+ <tr><td>Arity</td><td>Number of expressions/columns returned by a SELECT branch.</td></tr>
+ <tr><td>Type compatibility</td><td>Whether corresponding UNION expressions can be combined by the DBMS.</td></tr>
+ <tr><td>Sink</td><td>The sensitive operation that receives data, such as query execution.</td></tr>
+ <tr><td>Canonicalization</td><td>Converting input into a consistent representation before validation.</td></tr>
+ <tr><td>Prepared statement</td><td>A query template with separately bound values.</td></tr>
+ <tr><td>Allowlist</td><td>A defined set of permitted values or identifiers.</td></tr>
+ <tr><td>Side channel</td><td>An indirect observable signal, such as timing or response differences.</td></tr>
+ <tr><td>False positive</td><td>A signal that looks like a vulnerability but has another explanation.</td></tr>
+ </tbody></table>
+
+</section>
+
+<section class="section searchable" id="roadmap">
+ <div class="section-head"><div class="num">18</div><div><h2>Mastery roadmap &amp; self-check</h2><div class="muted small">Track capability, not just how many payloads you have memorized.</div></div></div>
+ <div class="checklist" id="checks">
+  <label><input type="checkbox"> I can read a SELECT query and explain its clauses.</label>
+  <label><input type="checkbox"> I can distinguish rows, columns, tables, schemas, and databases.</label>
+  <label><input type="checkbox"> I can explain why string concatenation creates SQLi risk.</label>
+  <label><input type="checkbox"> I can identify likely input context from a lab request.</label>
+  <label><input type="checkbox"> I can explain UNION column-count and type-alignment rules.</label>
+  <label><input type="checkbox"> I can distinguish visible-output, error-based, and blind behavior.</label>
+  <label><input type="checkbox"> I can recognize DBMS-specific catalog differences.</label>
+  <label><input type="checkbox"> I can explain second-order SQLi and dynamic SQL risk.</label>
+  <label><input type="checkbox"> I can validate a finding with repeatable evidence and stop safely.</label>
+  <label><input type="checkbox"> I can recommend parameterization and least privilege.</label>
+ </div>
+ <h3>Suggested order of practice</h3>
+ <ol><li>SQL syntax and query reading.</li><li>PortSwigger SQLi apprentice-level labs: WHERE clause and authentication behavior.</li><li>UNION column count, compatible types, and visible output.</li><li>Database-specific metadata and error interpretation.</li><li>Boolean-based and time-based blind labs.</li><li>Second-order and filter/normalization labs.</li><li>Write a concise report and explain the defensive fix.</li></ol>
+ <div class="callout">A strong SQLi practitioner can explain <i>why</i> a query behaves a certain way, reproduce the result, identify uncertainty, and describe the correct fix—not merely paste payloads.</div>
+
+ <h3>Practice milestones</h3>
+ <div class="grid2">
+  <div class="tile"><span class="pill">Milestone A</span><h3>Read and reason</h3><p>Explain the original query, input context, and expected result shape without relying on memorized strings.</p></div>
+  <div class="tile"><span class="pill">Milestone B</span><h3>Prove in a lab</h3><p>Reproduce a UNION or blind SQLi lab with controlled changes and clean evidence.</p></div>
+  <div class="tile"><span class="pill">Milestone C</span><h3>Handle variations</h3><p>Recognize DBMS differences, hidden errors, nested queries, and stored-input paths.</p></div>
+  <div class="tile"><span class="pill">Milestone D</span><h3>Explain the fix</h3><p>Show how parameter binding, identifier allowlists, and least privilege remove the root cause.</p></div>
+ </div>
+ <h3>How to study each lab</h3>
+ <ol><li>Read the lab objective and identify the one concept it teaches.</li><li>Attempt it manually and write down your hypothesis before trying a new input.</li><li>Use the solution only after a serious attempt; then explain why it works.</li><li>Close the lab and reproduce the reasoning from memory in your own words.</li><li>Write a short note: context, observation, technique, pitfall, and fix.</li></ol>
+
+</section>
+<div class="footer">SQLi Fieldnotes · Expanded edition · Built for authorized security learning · Use only in labs, CTFs, and systems within your written scope.<br>Tip: browser Print → Save as PDF can export a clean copy of these notes.</div>
+</main>
+</div>
+<script>
+const search=document.getElementById('search');
+const sections=[...document.querySelectorAll('.searchable')];
+const links=[...document.querySelectorAll('.nav a')];
+search.addEventListener('input',()=>{
+ const q=search.value.trim().toLowerCase();
+ sections.forEach(s=>{s.classList.toggle('hidden',!!q&&!s.innerText.toLowerCase().includes(q));});
+ document.querySelectorAll('.nav a').forEach(a=>{
+   const target=document.querySelector(a.getAttribute('href'));
+   a.classList.toggle('hidden',!!q&&(!target||target.classList.contains('hidden')));
+ });
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();search.focus();}
+ if(e.key==='Escape'){search.value='';search.dispatchEvent(new Event('input'));search.blur();}
+});
+const progress=document.getElementById('progress');
+window.addEventListener('scroll',()=>{
+ const max=document.documentElement.scrollHeight-window.innerHeight;
+ progress.style.width=(max>0?window.scrollY/max*100:0)+'%';
+});
+const observer=new IntersectionObserver(entries=>{
+ entries.forEach(entry=>{
+  if(entry.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+entry.target.id));}
+ });
+},{rootMargin:'-20% 0px -70% 0px'});
+sections.forEach(s=>observer.observe(s));
+</script>
+</body></html>
